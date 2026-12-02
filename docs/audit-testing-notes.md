@@ -8,13 +8,13 @@ All data used in tests is mock data.
 ## How the tests were run
 - Command: `python -m pytest -v` run from the project root folder.
 - Environment: Python 3.12.10, pytest 9.2.0, Windows
-- Test isolation: Each test writes to a fresh temporary log file ( using pytest's `tmp_path`), so no real data is created or changed.
+- Test isolation: Each test writes to a fresh temporary log file (using pytest's `tmp_path`), so no real data is created or changed.
 
 ## Results
 
 ### Test run 1 (initial version)
 
-16 tests were run.All the 16 passed and none failed.
+16 tests were run. All the 16 passed and none failed.
 While testing, one issue was found with the `append` function (see Issue 2 below).
 
 ### Test run 2 (after the fix)
