@@ -30,10 +30,12 @@ The first record has no predecessor, so its `prev_hash` is 64 zeros.
 
 If either check fails, it returns `(False, index)` for the first bad record.
 A line that is not valid JSON is also reported as a failure.
+A record that is not a complete, newline-terminated JSON object is also reported as a failure.
 
 ## Known limitations (future work)
 - **Deleting the last record(s)** is not detected, because nothing later
   points back to them. Fix: store the latest hash somewhere separate.
+- **Edited and re-hashed last record** is not detected, because no later record points to it. Fix: store the latest hash somewhere separate or sign the records.
 - **Concurrent writers** could read the same previous hash and break the chain.
   Fix: a file lock or a database transaction.
 - **Speed:** `append` re-reads the whole file to find the last hash.
