@@ -20,7 +20,7 @@ While testing, one issue was found with the `append` function (see Issue 2 below
 ### Test run 2 (after the fix)
 After the fix for Issue 2, 2 new tests were added. 18 tests were run. All 18 passed.
 
-Both runs used: Python 3.12.10, pytest 9.2.0, Windows.
+All three runs used: Python 3.12.10, pytest 9.2.0, Windows.
 
 
 ### Test run 3 (after verify fixes)

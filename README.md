@@ -7,6 +7,7 @@ A small proof of concept for an append-only audit  log with a hash-chain. It als
 
 ## What is here
 
+```
 audit/
   schema.py   AuditEvent: the shape of one log record
   log.py      append(), read_all(), verify(), compute_hash()
@@ -19,6 +20,7 @@ docs/
   hash-chain-design.md   how the hash chain works
   audit-testing-notes.md test cases, results, issues found
 pytest.ini
+```
 
 
 ## Setup
@@ -68,6 +70,7 @@ timestamp, request_id, session_id, agent, tool, decision (`allow` / `deny` / `re
 
 ## Known limitations
 - Deleting the last record from the log is not detected by `verify`.
+- Editing the last record and recalculating its hash is not detected by `verify`.
 - Concurrent writers are not handled; two writers at the same time could break the chain.
 - `append` reads and verifies the whole file each time, so it will be slow for large logs.
 
