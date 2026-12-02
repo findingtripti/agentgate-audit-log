@@ -80,7 +80,26 @@ def test_corrupted_line_is_detected(log_path, make_event):
     append(log_path, make_event())
     with open(log_path, "a", encoding="utf-8") as f:
         f.write("this is not json\n")
-    assert verify(log_path)[0] is False
+    assert verify(log_path) == (False, 1)
+
+@pytest.mark.parametrize("bad_line", [b"123\n", b"\xff\xfe\n"])
+def test_unreadable_record_is_detected(log_path, make_event, bad_line):
+    append(log_path, make_event())
+    with open(log_path, "ab") as f:
+        f.write(bad_line)
+    assert verify(log_path) == (False, 1)
+
+
+def test_missing_final_newline_blocks_append(log_path, make_event):
+    append(log_path, make_event())
+    with open(log_path, "rb") as f:
+        before = f.read().rstrip()
+    with open(log_path, "wb") as f:
+        f.write(before)
+    with pytest.raises(CorruptedLogError):
+        append(log_path, make_event())
+    with open(log_path, "rb") as f:
+        assert f.read() == before  # nothing was written
 
 
 def test_append_refuses_corrupted_log(log_path, make_event):
@@ -117,4 +136,15 @@ def test_deleting_last_record_is_NOT_detected(log_path, make_event):
         append(log_path, make_event())
     records = read_all(log_path)
     _rewrite(log_path, records[:-1])
+    assert verify(log_path) == (True, None)
+
+
+def test_rehashed_last_record_is_NOT_detected(log_path, make_event):
+    """KNOWN LIMITATION: an edited and re-hashed last record still verifies."""
+    for _ in range(3):
+        append(log_path, make_event("deny"))
+    records = read_all(log_path)
+    records[-1]["decision"] = "allow"
+    records[-1]["hash"] = compute_hash(records[-1])
+    _rewrite(log_path, records)
     assert verify(log_path) == (True, None)

@@ -63,17 +63,28 @@ def verify(path: str):
     """Check the whole chain.
 
     Returns (True, None) if valid, or (False, index) where index is the
-    position (starting at 0) of the first bad record.
+    position (starting at 0) of the first bad record. A line that is not a complete, newline-terminated JSON object counts as a bad record.
     """
-    try:
-        records = read_all(path)
-    except json.JSONDecodeError as exc:
-        return False, exc.lineno - 1  # a corrupted line counts as tampering
+    if not os.path.exists(path):
+        return True, None
     prev = GENESIS_HASH
-    for i, rec in enumerate(records):
-        if rec.get("prev_hash") != prev:
-            return False, i
-        if rec.get("hash") != compute_hash(rec):
-            return False, i
-        prev = rec["hash"]
+    index = 0
+    with open(path, "rb") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line.decode("utf-8"))
+            except ValueError:  # invalid JSON or invalid UTF-8
+                return False, index
+            if (
+                not line.endswith(b"\n")
+                or not isinstance(rec, dict)
+                or rec.get("prev_hash") != prev
+                or rec.get("hash") != compute_hash(rec)
+            ):
+                return False, index
+            prev = rec["hash"]
+            index += 1
     return True, None
+    
